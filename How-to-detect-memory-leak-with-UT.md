@@ -5,6 +5,47 @@ Now we can hopefully prevent it to some extent, by adding leak check to our Unit
 
 ### Design
 - `ObjectDeinitHooker`: A util class, which provide a static hook function, to hook a callback into the deinit of an object. It is uses objective-c associated object underneath.
+
+```
+import Foundation
+
+fileprivate var deinitCallbackKey = "deinitCallbackKey"
+
+/// Hook callbacks into object's deinit function
+enum ObjectDeinitHooker {
+  /// hook on object deinit call.
+  /// - Parameter forObject: the object to be hooked.
+  /// - Parameter callback: the closure which wil be called when deinit is called on the object.
+  static func hook(forObject object: AnyObject,
+                   callback: @escaping () -> Void) {
+    let callbacksHolder = getDeinitCallbacksHolder(forObject: object)
+    callbacksHolder.addCallback(callback)
+  }
+
+  static fileprivate func getDeinitCallbacksHolder(forObject object: AnyObject) -> DeinitCallbacksHolder {
+    if let deinitCallback = objc_getAssociatedObject(object, &deinitCallbackKey) as? DeinitCallbacksHolder {
+      return deinitCallback
+    } else {
+      let deinitCallback = DeinitCallbacksHolder()
+      objc_setAssociatedObject(object, &deinitCallbackKey, deinitCallback, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+      return deinitCallback
+    }
+  }
+}
+
+@objc fileprivate class DeinitCallbacksHolder: NSObject {
+  private var callbacks: [() -> Void] = []
+
+  func addCallback(_ callback: @escaping () -> Void) {
+    callbacks.append(callback)
+  }
+
+  deinit {
+    callbacks.forEach({ $0() })
+  }
+}
+```
+
 - `TestLeakDetectable`: The protocol for any test case class to conform to, in order to gain the memory leak detection ability.
 - `BaseLeakFreeSingleUnitTestCase`: The base test case class for single unit object memory detection (the sut of the test case), subclass from it to get memory leak detection ability with minimal effort.
 
