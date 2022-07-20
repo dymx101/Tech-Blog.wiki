@@ -165,6 +165,7 @@ final class ExampleUnitTest: BaseLeakFreeSingleUnitTestCase<ExampleClass> {
 }
 ```
 
+
 - The hard way
 
 `TLDR Let your test case class confirm to TestLeakDetectable protocol.`
