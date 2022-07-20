@@ -8,6 +8,7 @@ Now we can hopefully prevent it to some extent, by adding leak check to our Unit
 - `TestLeakDetectable`: The protocol for any test case class to conform to, in order to gain the memory leak detection ability.
 - `BaseLeakFreeSingleUnitTestCase`: The base test case class for single unit object memory detection (the sut of the test case), subclass from it to get memory leak detection ability with minimal effort.
 
+### Show me the code
 ```
 import Foundation
 import XCTest
