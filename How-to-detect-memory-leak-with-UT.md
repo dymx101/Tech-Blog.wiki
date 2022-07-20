@@ -3,7 +3,7 @@ Memory leak is a common mistake that every developer has made at least once, if 
 
 Now we can hopefully prevent it to some extent, by adding leak check to our Unit Tests.
 
-### Design
+### Design & Implementation
 - `ObjectDeinitHooker`: A util class, which provide a static hook function, to hook a callback into the deinit of an object. It is uses objective-c associated object underneath.
 
 ```
@@ -47,9 +47,7 @@ enum ObjectDeinitHooker {
 ```
 
 - `TestLeakDetectable`: The protocol for any test case class to conform to, in order to gain the memory leak detection ability.
-- `BaseLeakFreeSingleUnitTestCase`: The base test case class for single unit object memory detection (the sut of the test case), subclass from it to get memory leak detection ability with minimal effort.
 
-### Show me the code
 ```
 import Foundation
 import XCTest
@@ -112,6 +110,8 @@ extension TestLeakDetectable where Self: XCTestCase {
   }
 }
 ```
+
+- `BaseLeakFreeSingleUnitTestCase`: The base test case class for single unit object memory detection (the sut of the test case), subclass from it to get memory leak detection ability with minimal effort.
 
 ```
 import Foundation
