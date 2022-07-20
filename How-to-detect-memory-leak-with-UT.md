@@ -143,3 +143,22 @@ open class BaseLeakFreeSingleUnitTestCase<Sut: AnyObject>: XCTestCase, TestLeakD
   }
 }
 ```
+
+### How to use?
+- The simple way
+`TLDR Just subclass from BaseLeakFreeSingleUnitTestCase, and you are done.`
+1. The base class has declared a generic sut, so do not declare it again (would be an issue if you do).
+1. Derive from BaseLeakFreeSingleUnitTestCase with a concrete type, of which you will create the instance (Eg. the ExampleClass in the example code below).
+1. Initialise the sut in either setUp() function, or your test function to start test.
+1. Leak will be detected, when any test function completes and is tearing down.
+
+```
+final class ExampleUnitTest: BaseLeakFreeSingleUnitTestCase<ExampleClass> {
+  func testSomething {
+  // before using sut, initialize it
+  sut = ExampleClass()
+ // ...
+ sut.doSomething()
+ }
+}
+```
