@@ -153,6 +153,7 @@ open class BaseLeakFreeSingleUnitTestCase<Sut: AnyObject>: XCTestCase, TestLeakD
 > Initialise the sut in either setUp() function, or your test function to start test.
 > Leak will be detected, when any test function completes and is tearing down.
 
+*Example*
 ```
 final class ExampleUnitTest: BaseLeakFreeSingleUnitTestCase<ExampleClass> {
   func testSomething {
@@ -163,3 +164,40 @@ final class ExampleUnitTest: BaseLeakFreeSingleUnitTestCase<ExampleClass> {
  }
 }
 ```
+
+- The hard way
+
+`TLDR Let your test case class confirm to TestLeakDetectable protocol.`
+
+> Create a test class derived from XCTestCase, or the base test case class of your TF.
+> Conform to TestLeakDetectable.
+> Implement protocol function targetsForLeakTest(), to specify the targets for leak check, Eg you can return [router, interactor] if you want to check both in your test class.
+> Implement protocol function releaseTargetsBeforeLeakTest(), for releasing targets before leak test, the idea is not to have any references from the test, before leak detection.
+> Override tearDown() function, call the performLeakTest() before super.tearDown()
+> Start your test. (initialise test targets, doing test...etc.)
+> Leak will be detected, when any test function completes and is tearing down, if any of the targets has not been released.
+
+*Example*
+```
+final class ExampleUnitTests: XCTestCase, TestLeakDetectable {
+  // Step 1: specify the targets for leak check.
+  func targetsForLeakTest() -> [AnyObject] { [target1, target2...] }
+ 
+  // Step 2: implement logic to release targets before leak test.
+  func releaseTargetsBeforeLeakTest() {
+    target1 = nil
+    target2 = nil
+  }
+ 
+  // Step 3: override `tearDown()` function, to call the `performLeakTest()`.
+  override func tearDown() {
+    performLeakTest()
+    super.tearDown()
+  }
+ 
+  func testSomething() {
+    // Step 4: Start your test
+  }
+}
+```
+
