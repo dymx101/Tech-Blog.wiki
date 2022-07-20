@@ -1,7 +1,12 @@
+### Introduction
+Memory leak is a common mistake that every developer has made at least once, if not everyday.
+
+Now we can hopefully prevent it to some extent, by adding leak check to our Unit Tests.
+
+```
 import Foundation
 import XCTest
 
-```
 /// Detect memory leaks of unit test objects,
 /// to support leak detection for a test case class, just conform to this protocol.
 /// Example of usage:
