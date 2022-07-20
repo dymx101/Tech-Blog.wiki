@@ -1,6 +1,7 @@
 import Foundation
 import XCTest
 
+```
 /// Detect memory leaks of unit test objects,
 /// to support leak detection for a test case class, just conform to this protocol.
 /// Example of usage:
@@ -26,6 +27,7 @@ import XCTest
 ///     }
 /// ```
 /// Or if you only care about just single sut, the simpler solution is to use `BaseLeakFreeSingleUnitTestCase`.
+```
 
 ```
 public protocol TestLeakDetectable {
