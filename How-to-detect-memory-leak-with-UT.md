@@ -27,9 +27,7 @@ import XCTest
 ///     }
 /// ```
 /// Or if you only care about just single sut, the simpler solution is to use `BaseLeakFreeSingleUnitTestCase`.
-```
 
-```
 public protocol TestLeakDetectable {
   /// The objects to be checked for memory leaks.
   func targetsForLeakTest() -> [AnyObject]
@@ -59,6 +57,37 @@ extension TestLeakDetectable where Self: XCTestCase {
 
     // Then
     XCTAssertFalse(deinitCalls.contains(false), "All leak test targets should be released.")
+  }
+}
+```
+
+```
+import Foundation
+import XCTest
+
+/// Detect memory leak for single test object.
+/// Example of usage:
+/// ```
+///  // What you need to do is just to subclass from `BaseLeakFreeSingleUnitTestCase`
+///  final class ExampleUnitTest: BaseLeakFreeSingleUnitTestCase<ExampleClass> {
+///    func testSomething {
+///      // before using sut, initialize it
+///      sut = ExampleClass()
+///      ...
+///      sut.doSomething()
+///    }
+///  }
+/// ```
+open class BaseLeakFreeSingleUnitTestCase<Sut: AnyObject>: XCTestCase, TestLeakDetectable {
+  public var sut: Sut!
+
+  // MARK: - TestLeakDetectable
+  public func targetsForLeakTest() -> [AnyObject] { (sut != nil) ? [sut] : [] }
+  public func releaseTargetsBeforeLeakTest() { sut = nil }
+
+  open override func tearDown() {
+    performLeakTest()
+    super.tearDown()
   }
 }
 ```
